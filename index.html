@@ -385,47 +385,61 @@
             <label class="block text-[11px] font-bold text-[#95a49c] mb-1">Release Notes / Changelog</label>
             <textarea id="f_upNotes" rows="3" class="inp" placeholder="Fixed 120FPS timing, added waterfall FX, new multi-language flags..."></textarea>
           </div>
-        
-        <!-- Toggle Get Free 3-Day Key Button on Website Login -->
-        <div class="rounded-2xl bg-black/35 border border-white/[0.08] p-3.5 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-extrabold text-white">Show &ldquo;GET FREE 3-DAY KEY&rdquo; Button</div>
-            <div class="text-[11px] text-[#8f9b95]">Turn OFF after 3 days to hide the free key button on Login &amp; direct users to purchase.</div>
+      </div>
+    
+      <!-- Clean Full-Width Free Key Controls (Toggle + Add Keys) -->
+      <div class="glass-card neon-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <!-- Row 1: Show / Hide Button Toggle -->
+        <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-white/[0.08]">
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-white">Show &ldquo;GET FREE 3-DAY KEY&rdquo; Button</div>
+            <div class="text-xs text-[#8f9b95] mt-0.5">Turn OFF after 3 days to hide the free key button on Login.</div>
           </div>
-          <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+          <label class="inline-flex items-center cursor-pointer shrink-0">
             <input id="f_showFreeKeyBtn" type="checkbox" checked class="w-5 h-5 accent-lime-400 cursor-pointer" />
           </label>
         </div>
 
-        <!-- Free 3-Day Keys Pool Manager (Moved from get-key.html for Security) -->
-        <div class="rounded-2xl bg-black/40 border border-white/[0.10] p-4 space-y-3 mt-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
-                <span>🔑 Free Keys Pool (NIT KEY GET FREE)</span>
-              </div>
-              <div class="text-[11px] text-[#8f9b95]">Add keys securely here — public get-key.html has no Admin button.</div>
-            </div>
-            <span id="fkAvailBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black shrink-0">0 Available</span>
+        <!-- Row 2: Free Keys Pool Header -->
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-white">🔑 Free Keys Pool (NIT KEY GET FREE)</div>
+            <div class="text-xs text-[#8f9b95] mt-0.5">Synced securely to Cloud — no Admin button on public page.</div>
           </div>
-
-          <textarea id="fkBulkInput" rows="3" placeholder="Paste 1 key per line, e.g.&#10;NIT-DAY-1&#10;NIT-DAY-2&#10;NIT-DAY-3" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/12 text-xs font-mono text-white focus:outline-none focus:border-white/35"></textarea>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="fkAddBulkKeys()" class="py-2 rounded-xl accent-bg text-[#090d0b] text-xs font-black">Save Keys to Cloud</button>
-            <button type="button" onclick="fkGenerateKeys(3)" class="py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/12 text-xs font-bold text-white">+ Auto Gen 3 Keys</button>
-          </div>
-
-          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#909f97]">
-            <span>Keys in Cloud (<span id="fkTotalCount">0</span>)</span>
-            <button type="button" onclick="fkClearClaimed()" class="text-red-300 hover:underline">Remove Claimed</button>
-          </div>
-
-          <div id="fkAdminList" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+          <span id="fkAvailBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-black shrink-0">0 Available</span>
         </div>
 
-</div>
+        <!-- Quick Single Key Input + Add Button -->
+        <div class="flex items-center gap-2">
+          <input id="fkSingleInput" type="text" placeholder="Type 1 key (e.g. NIT-DAY-1)" onkeydown="if(event.key==='Enter'){event.preventDefault();fkAddSingleKey();}" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-white/40" />
+          <button type="button" onclick="fkAddSingleKey()" style="background:var(--accent,#b8f21d);color:#090d0b;" class="px-4 py-2.5 rounded-xl text-xs font-black shrink-0 hover:brightness-110 transition">
+            + Add Key
+          </button>
+        </div>
+
+        <!-- Bulk Add Keys -->
+        <div class="space-y-2">
+          <textarea id="fkBulkInput" rows="3" placeholder="Or paste multiple keys (1 key per line):&#10;NIT-DAY-1&#10;NIT-DAY-2&#10;NIT-DAY-3" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/12 text-xs font-mono text-white focus:outline-none focus:border-white/35"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="fkAddBulkKeys()" style="background:var(--accent,#b8f21d);color:#090d0b;" class="py-2.5 rounded-xl text-xs font-black hover:brightness-110 transition">
+              Save Keys to Cloud
+            </button>
+            <button type="button" onclick="fkGenerateKeys(3)" class="py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-xs font-extrabold text-white transition">
+              + Auto Gen 3 Keys
+            </button>
+          </div>
+        </div>
+
+        <!-- List Header + Keys -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#909f97]">
+            <span>Keys in Cloud (<span id="fkTotalCount">0</span>)</span>
+            <button type="button" onclick="fkClearClaimed()" class="text-red-300 hover:underline font-bold">Remove Claimed</button>
+          </div>
+          <div id="fkAdminList" class="max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
       </div>
+
     </section>
 
     <!-- TAB: BRAND & CONTENT -->
@@ -1237,6 +1251,19 @@
           <button type="button" onclick="fkDeleteKey(${i})" class="px-2 py-1 rounded-lg bg-red-500/15 text-[10px] font-bold text-red-300 hover:bg-red-500/30">Del</button>
         </div>
       `).join('');
+    }
+
+    
+    async function fkAddSingleKey() {
+      const inp = document.getElementById('fkSingleInput');
+      const val = (inp && inp.value || '').trim();
+      if (!val) { if (typeof toast === 'function') toast('Type a key first'); return; }
+      if (fkPool.some(k => k.key === val)) { if (typeof toast === 'function') toast('Key already exists'); return; }
+      fkPool.push({ key: val, claimed: false, claimedAt: 0, expiresAt: 0 });
+      inp.value = '';
+      await fkSavePool();
+      fkRenderPool();
+      if (typeof toast === 'function') toast('Added key: ' + val);
     }
 
     async function fkAddBulkKeys() {
