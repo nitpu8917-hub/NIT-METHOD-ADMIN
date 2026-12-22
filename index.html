@@ -409,6 +409,26 @@
           <span id="fkAvailBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-black shrink-0">0 Available</span>
         </div>
 
+        
+        <!-- Shared 1-Key Mode (Unlimited users for 3 days) -->
+        <div class="rounded-2xl bg-[#0d1510] border border-emerald-400/25 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-emerald-300">∞ Shared 1-Key Mode (Unlimited Users · 3 Days)</div>
+              <div id="fkSharedStatus" class="text-[10px] text-[#8f9b95]">OFF — using 1-key-per-user pool below.</div>
+            </div>
+            <label class="inline-flex items-center cursor-pointer shrink-0">
+              <input id="fkSharedEnabled" type="checkbox" class="w-4 h-4 accent-emerald-400 cursor-pointer" />
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="fkSharedKeyInput" type="text" placeholder="Shared Key (e.g. NIT-FREE-3DAY)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-emerald-400/50" />
+            <button type="button" onclick="fkSaveSharedKey()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#07110b] text-xs font-black shrink-0 transition">
+              Save 3D
+            </button>
+          </div>
+        </div>
+
         <!-- Quick Single Key Input + Add Button -->
         <div class="flex items-center gap-2">
           <input id="fkSingleInput" type="text" placeholder="Type 1 key (e.g. NIT-DAY-1)" onkeydown="if(event.key==='Enter'){event.preventDefault();fkAddSingleKey();}" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-white/40" />
