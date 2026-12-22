@@ -396,6 +396,34 @@
             <input id="f_showFreeKeyBtn" type="checkbox" checked class="w-5 h-5 accent-lime-400 cursor-pointer" />
           </label>
         </div>
+
+        <!-- Free 3-Day Keys Pool Manager (Moved from get-key.html for Security) -->
+        <div class="rounded-2xl bg-black/40 border border-white/[0.10] p-4 space-y-3 mt-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                <span>🔑 Free Keys Pool (NIT KEY GET FREE)</span>
+              </div>
+              <div class="text-[11px] text-[#8f9b95]">Add keys securely here — public get-key.html has no Admin button.</div>
+            </div>
+            <span id="fkAvailBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black shrink-0">0 Available</span>
+          </div>
+
+          <textarea id="fkBulkInput" rows="3" placeholder="Paste 1 key per line, e.g.&#10;NIT-DAY-1&#10;NIT-DAY-2&#10;NIT-DAY-3" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/12 text-xs font-mono text-white focus:outline-none focus:border-white/35"></textarea>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="fkAddBulkKeys()" class="py-2 rounded-xl accent-bg text-[#090d0b] text-xs font-black">Save Keys to Cloud</button>
+            <button type="button" onclick="fkGenerateKeys(3)" class="py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/12 text-xs font-bold text-white">+ Auto Gen 3 Keys</button>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#909f97]">
+            <span>Keys in Cloud (<span id="fkTotalCount">0</span>)</span>
+            <button type="button" onclick="fkClearClaimed()" class="text-red-300 hover:underline">Remove Claimed</button>
+          </div>
+
+          <div id="fkAdminList" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+
 </div>
       </div>
     </section>
@@ -1146,6 +1174,114 @@
       }
       window.addEventListener('DOMContentLoaded', () => setTimeout(syncCheckbox, 200));
     })();
+
+
+    // === SECURE FREE KEYS MANAGER (inside ADMIN NIT METHOD only) ===
+    const FK_CLOUD_URL = 'https://firestore.googleapis.com/v1/projects/nit-key-system/databases/(default)/documents/site_config/free_keys';
+    let fkPool = [];
+
+    async function fkLoadPool() {
+      try {
+        const res = await fetch(FK_CLOUD_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const doc = await res.json();
+          const str = doc && doc.fields && doc.fields.keysJson && doc.fields.keysJson.stringValue;
+          if (str) fkPool = JSON.parse(str);
+        }
+      } catch (e) {}
+      fkRenderPool();
+    }
+
+    async function fkSavePool() {
+      try {
+        const res = await fetch(FK_CLOUD_URL, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              keysJson: { stringValue: JSON.stringify(fkPool) },
+              updatedAt: { integerValue: String(Date.now()) }
+            }
+          })
+        });
+        if (!res.ok) {
+          if (typeof toast === 'function') toast('Cloud error ' + res.status);
+          return false;
+        }
+        if (typeof toast === 'function') toast('☁️ Free Keys synced to Cloud!');
+        return true;
+      } catch (e) {
+        if (typeof toast === 'function') toast('Network error saving keys');
+        return false;
+      }
+    }
+
+    function fkRenderPool() {
+      const avail = fkPool.filter(k => !k.claimed).length;
+      const badge = document.getElementById('fkAvailBadge');
+      const total = document.getElementById('fkTotalCount');
+      const box = document.getElementById('fkAdminList');
+      if (badge) badge.textContent = avail + ' Available';
+      if (total) total.textContent = String(fkPool.length);
+      if (!box) return;
+      if (!fkPool.length) {
+        box.innerHTML = '<div class="text-center text-xs text-[#7c8a83] py-3">No free keys yet. Paste above and click Save Keys to Cloud.</div>';
+        return;
+      }
+      box.innerHTML = fkPool.map((item, i) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/45 border border-white/[0.08]">
+          <div class="min-w-0">
+            <div class="text-xs font-mono font-bold text-white truncate">${item.key}</div>
+            <div class="text-[10px] ${item.claimed ? 'text-amber-300' : 'text-emerald-400'}">${item.claimed ? 'CLAIMED' : 'AVAILABLE'}</div>
+          </div>
+          <button type="button" onclick="fkDeleteKey(${i})" class="px-2 py-1 rounded-lg bg-red-500/15 text-[10px] font-bold text-red-300 hover:bg-red-500/30">Del</button>
+        </div>
+      `).join('');
+    }
+
+    async function fkAddBulkKeys() {
+      const raw = (document.getElementById('fkBulkInput')?.value || '');
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { if (typeof toast === 'function') toast('Paste at least 1 key'); return; }
+      const set = new Set(fkPool.map(k => k.key));
+      let added = 0;
+      lines.forEach(k => {
+        if (!set.has(k)) {
+          fkPool.push({ key: k, claimed: false, claimedAt: 0, expiresAt: 0 });
+          set.add(k);
+          added++;
+        }
+      });
+      document.getElementById('fkBulkInput').value = '';
+      await fkSavePool();
+      fkRenderPool();
+      if (typeof toast === 'function') toast(`Added ${added} key(s) to Cloud!`);
+    }
+
+    async function fkGenerateKeys(count) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      for (let i = 0; i < count; i++) {
+        let code = '';
+        for (let j = 0; j < 6; j++) code += chars[Math.floor(Math.random() * chars.length)];
+        fkPool.push({ key: 'NIT-FREE-' + code, claimed: false, claimedAt: 0, expiresAt: 0 });
+      }
+      await fkSavePool();
+      fkRenderPool();
+    }
+
+    async function fkDeleteKey(i) {
+      fkPool.splice(i, 1);
+      await fkSavePool();
+      fkRenderPool();
+    }
+
+    async function fkClearClaimed() {
+      fkPool = fkPool.filter(k => !k.claimed);
+      await fkSavePool();
+      fkRenderPool();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => setTimeout(fkLoadPool, 500));
 
   </script>
 </body>
