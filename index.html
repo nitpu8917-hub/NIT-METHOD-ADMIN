@@ -385,7 +385,18 @@
             <label class="block text-[11px] font-bold text-[#95a49c] mb-1">Release Notes / Changelog</label>
             <textarea id="f_upNotes" rows="3" class="inp" placeholder="Fixed 120FPS timing, added waterfall FX, new multi-language flags..."></textarea>
           </div>
+        
+        <!-- Toggle Get Free 3-Day Key Button on Website Login -->
+        <div class="rounded-2xl bg-black/35 border border-white/[0.08] p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-white">Show &ldquo;GET FREE 3-DAY KEY&rdquo; Button</div>
+            <div class="text-[11px] text-[#8f9b95]">Turn OFF after 3 days to hide the free key button on Login &amp; direct users to purchase.</div>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+            <input id="f_showFreeKeyBtn" type="checkbox" checked class="w-5 h-5 accent-lime-400 cursor-pointer" />
+          </label>
         </div>
+</div>
       </div>
     </section>
 
@@ -1107,6 +1118,34 @@
     window.addEventListener('DOMContentLoaded', () => {
       setTimeout(pullConfigFromCloud, 400);
     });
+
+
+    // === Sync showFreeKeyBtn toggle with Firestore Cloud & Website ===
+    (function hookFreeKeyToggle() {
+      const syncCheckbox = () => {
+        const el = document.getElementById('f_showFreeKeyBtn');
+        if (el) el.checked = (cfg && cfg.showFreeKeyBtn !== false);
+      };
+      if (typeof hydrateForm === 'function') {
+        const _origHydrate = hydrateForm;
+        hydrateForm = function() {
+          const r = _origHydrate.apply(this, arguments);
+          syncCheckbox();
+          return r;
+        };
+      }
+      if (typeof saveAndBroadcast === 'function') {
+        const _origSave = saveAndBroadcast;
+        saveAndBroadcast = function() {
+          const el = document.getElementById('f_showFreeKeyBtn');
+          if (el && typeof cfg === 'object' && cfg) {
+            cfg.showFreeKeyBtn = !!el.checked;
+          }
+          return _origSave.apply(this, arguments);
+        };
+      }
+      window.addEventListener('DOMContentLoaded', () => setTimeout(syncCheckbox, 200));
+    })();
 
   </script>
 </body>
