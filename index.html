@@ -460,6 +460,39 @@
         </div>
       </div>
 
+    
+      <!-- TikTok Upload Tab Settings Card -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border border-white/10">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-white">📤 TikTok Upload Tab Settings</div>
+            <div class="text-[11px] text-[#8f9b95]">Control the bottom nav "Upload" tab &amp; Proxy URL live on GitHub Pages.</div>
+          </div>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+            <span class="text-[10px] font-bold text-[#c7d2cc]">Show</span>
+            <input id="cfgUploadEnabled" type="checkbox" checked class="w-4 h-4 accent-lime-400 cursor-pointer" />
+          </label>
+        </div>
+        <div class="space-y-2">
+          <div>
+            <label class="text-[10px] font-bold text-[#9fb0a7]">Cloudflare Worker Proxy URL</label>
+            <input id="cfgZernioProxyUrl" type="url" value="https://nittiktok.nitpu8917.workers.dev" placeholder="https://nittiktok.nitpu8917.workers.dev" class="w-full mt-0.5 rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-lime-400/60" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-[#9fb0a7]">Header Label</label>
+              <input id="cfgPublishLabel" type="text" value="Pu Nit · NIT METHOD" class="w-full mt-0.5 rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-lime-400/60" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-[#9fb0a7]">Main Title</label>
+              <input id="cfgPublishTitle" type="text" value="TIKTOK PUBLISH" class="w-full mt-0.5 rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-lime-400/60" />
+            </div>
+          </div>
+          <button type="button" onclick="saveUploadTabSettings()" class="w-full py-2.5 rounded-xl lime-btn font-black text-xs text-[#090d0b] transition">
+            Save Upload Settings to Cloud
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- TAB: BRAND & CONTENT -->
@@ -1096,7 +1129,7 @@
       })();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () => { setTimeout(loadUploadTabSettingsUI, 250);
       setAccentColor(fxPrefs.accent || '#b8f21d');
       document.body.classList.toggle('fx-border-on', fxPrefs.borderLight !== false);
       populateForm();
@@ -1224,6 +1257,46 @@
         }
       } catch (e) {}
       fkRenderPool();
+    }
+
+    function loadUploadTabSettingsUI() {
+      if (typeof siteConfig === 'undefined') return;
+      const en = document.getElementById('cfgUploadEnabled');
+      const px = document.getElementById('cfgZernioProxyUrl');
+      const lb = document.getElementById('cfgPublishLabel');
+      const tt = document.getElementById('cfgPublishTitle');
+      if (en) en.checked = siteConfig.uploadEnabled !== false;
+      if (px && siteConfig.zernioProxyUrl) px.value = siteConfig.zernioProxyUrl;
+      if (lb && siteConfig.publishLabel) lb.value = siteConfig.publishLabel;
+      if (tt && siteConfig.publishTitle) tt.value = siteConfig.publishTitle;
+    }
+
+    async function saveUploadTabSettings() {
+      if (typeof siteConfig === 'undefined') return;
+      siteConfig.uploadEnabled = !!document.getElementById('cfgUploadEnabled')?.checked;
+      siteConfig.zernioProxyUrl = (document.getElementById('cfgZernioProxyUrl')?.value || '').trim();
+      siteConfig.publishLabel = (document.getElementById('cfgPublishLabel')?.value || 'Pu Nit · NIT METHOD').trim();
+      siteConfig.publishTitle = (document.getElementById('cfgPublishTitle')?.value || 'TIKTOK PUBLISH').trim();
+      try { if (typeof saveConfig === 'function') saveConfig(); } catch (e) {}
+      try {
+        const res = await fetch(NIT_CLOUD_CONFIG_URL, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              json: { stringValue: JSON.stringify(siteConfig) },
+              updatedAt: { stringValue: String(Date.now()) }
+            }
+          })
+        });
+        if (res.ok) {
+          if (typeof showToast === 'function') showToast('Upload settings saved to Cloud!');
+        } else {
+          if (typeof showToast === 'function') showToast('Saved locally (Cloud HTTP ' + res.status + ')');
+        }
+      } catch (e) {
+        if (typeof showToast === 'function') showToast('Saved locally');
+      }
     }
 
     async function fkSavePool() {
